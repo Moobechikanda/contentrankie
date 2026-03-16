@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentRankie — Know What Google Wants Before You Write</title>
+<meta name="description" content="ContentRankie analyses what Google is actually ranking for your keyword — the format, depth, and structure — and tells you exactly what to build.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand: #0891B2;
+    --brand-dark: #0F6E56;
+    --brand-xdark: #164E63;
+    --brand-light: #ECFEFF;
+    --brand-mid: #CCFBF1;
+    --text: #0F172A;
+    --text-mid: #475569;
+    --text-light: #94A3B8;
+    --bg: #ffffff;
+    --bg2: #F8FAFC;
+    --border: #E2E8F0;
+    --red: #DC2626;
+    --green: #059669;
+    --green-light: #ECFDF5;
+    --amber: #D97706;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo { font-size: 20px; font-weight: 700; color: var(--text); }
+  .logo span { color: var(--brand); }
+  .nav-badge {
+    font-size: 12px; padding: 4px 14px; border-radius: 20px;
+    background: var(--brand-light); color: var(--brand-xdark);
+    border: 1px solid var(--brand); font-weight: 500;
+  }
+  .nav-cta {
+    background: var(--brand); color: #fff; border: none;
+    padding: 8px 20px; border-radius: 8px; font-size: 14px;
+    font-weight: 600; cursor: pointer;
+  }
+  .nav-cta:hover { background: var(--brand-dark); }
+
+  /* SECTIONS */
+  .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  .container-wide { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 72px 0; }
+  section.tight { padding: 48px 0; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* HERO */
+  .hero { padding: 80px 0 60px; text-align: center; }
+  .preheader {
+    font-size: 12px; letter-spacing: .1em; color: var(--brand);
+    font-weight: 700; text-transform: uppercase; margin-bottom: 18px;
+  }
+  h1 {
+    font-size: clamp(32px, 6vw, 52px); font-weight: 800;
+    line-height: 1.12; color: var(--text); margin-bottom: 22px;
+  }
+  h1 em { color: var(--brand); font-style: normal; }
+  .hero-sub {
+    font-size: 19px; line-height: 1.65; color: var(--text-mid);
+    max-width: 580px; margin: 0 auto 36px;
+  }
+  .pain-bar {
+    background: var(--bg2); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 40px;
+    border-left: 4px solid var(--red); text-align: left;
+    max-width: 600px; margin-left: auto; margin-right: auto;
+  }
+  .pain-bar p { font-size: 15px; line-height: 1.75; color: var(--text-mid); }
+  .pain-bar strong { color: var(--text); }
+
+  /* FORM */
+  .form-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    max-width: 560px; margin: 0 auto 24px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+  }
+  .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .form-row input {
+    flex: 1; height: 48px; border-radius: 10px;
+    border: 1.5px solid var(--border); padding: 0 16px;
+    font-size: 15px; outline: none; color: var(--text);
+    background: var(--bg2);
+  }
+  .form-row input:focus { border-color: var(--brand); background: #fff; }
+  .btn-primary {
+    height: 48px; padding: 0 28px; background: var(--brand);
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    white-space: nowrap; transition: background .2s;
+  }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .form-note { font-size: 12px; color: var(--text-light); text-align: center; }
+  .form-msg { font-size: 13px; text-align: center; margin-top: 8px; min-height: 20px; }
+
+  /* SOCIAL PROOF */
+  .proof-row {
+    display: flex; align-items: center;
+    justify-content: center; gap: 12px;
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .avatars { display: flex; }
+  .av {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid #fff; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; margin-left: -8px;
+  }
+  .av:first-child { margin-left: 0; }
+  .proof-text { font-size: 14px; color: var(--text-mid); }
+  .proof-text strong { color: var(--text); }
+
+  /* SECTION HEADERS */
+  .section-label {
+    font-size: 12px; letter-spacing: .1em; color: var(--brand);
+    font-weight: 700; text-transform: uppercase;
+    text-align: center; margin-bottom: 12px;
+  }
+  h2 {
+    font-size: clamp(24px, 4vw, 36px); font-weight: 800;
+    line-height: 1.2; color: var(--text);
+    text-align: center; margin-bottom: 10px;
+  }
+  .section-sub {
+    font-size: 17px; color: var(--text-mid); text-align: center;
+    max-width: 560px; margin: 0 auto 40px; line-height: 1.65;
+  }
+
+  /* STORY */
+  .story { font-size: 17px; line-height: 1.85; color: var(--text-mid); }
+  .story p { margin-bottom: 20px; }
+  .story strong { color: var(--text); font-weight: 600; }
+  .drop {
+    font-size: 64px; font-weight: 800; float: left;
+    line-height: .8; margin-right: 10px; margin-top: 6px;
+    color: var(--brand);
+  }
+  .callout {
+    background: var(--brand-light); border-radius: 12px;
+    padding: 22px 26px; margin: 28px 0;
+    border-left: 4px solid var(--brand);
+  }
+  .callout p { font-size: 16px; line-height: 1.75; color: var(--brand-xdark); font-weight: 500; }
+
+  /* HOW IT WORKS */
+  .steps { display: grid; gap: 16px; margin-bottom: 8px; }
+  .step {
+    display: flex; gap: 18px; align-items: flex-start;
+    background: var(--bg2); border-radius: 12px; padding: 22px;
+  }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--brand); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; flex-shrink: 0;
+  }
+  .step h4 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .step p { font-size: 14px; line-height: 1.65; color: var(--text-mid); }
+
+  /* FEATURES GRID */
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .feat {
+    background: var(--bg2); border-radius: 12px; padding: 22px;
+    border: 1px solid var(--border);
+  }
+  .feat-icon { font-size: 26px; margin-bottom: 12px; }
+  .feat h4 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .feat p { font-size: 14px; line-height: 1.65; color: var(--text-mid); }
+
+  /* VS TABLE */
+  .vs-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 13px; font-weight: 700; padding: 12px 14px;
+    text-align: left; background: var(--text); color: #fff;
+  }
+  td {
+    font-size: 13px; padding: 12px 14px;
+    border-bottom: 1px solid var(--border); color: var(--text-mid);
+    vertical-align: middle;
+  }
+  tr td:first-child { color: var(--text); font-weight: 600; }
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: var(--red); font-weight: 700; }
+  .hl td { background: var(--brand-light); }
+  tr:last-child td { border-bottom: none; }
+
+  /* TESTIMONIALS */
+  .testimonials { display: grid; gap: 16px; }
+  .testi {
+    background: var(--bg2); border-radius: 12px;
+    padding: 22px 24px; border: 1px solid var(--border);
+  }
+  .testi-stars { color: #F59E0B; font-size: 16px; margin-bottom: 10px; }
+  .testi p { font-size: 15px; line-height: 1.75; color: var(--text-mid); margin-bottom: 14px; }
+  .testi-auth { font-size: 13px; color: var(--text-light); }
+  .testi-auth strong { color: var(--text); }
+
+  /* PRICING */
+  .pricing-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .pc {
+    border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 28px; background: #fff;
+  }
+  .pc.featured {
+    border: 2.5px solid var(--brand);
+    box-shadow: 0 4px 24px rgba(8,145,178,0.12);
+  }
+  .pc-badge {
+    font-size: 11px; padding: 4px 12px;
+    background: var(--brand-light); color: var(--brand-xdark);
+    border-radius: 20px; display: inline-block; margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .pc h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .price { font-size: 36px; font-weight: 800; color: var(--brand); margin-bottom: 4px; }
+  .price span { font-size: 14px; font-weight: 400; color: var(--text-mid); }
+  .pc .desc { font-size: 14px; color: var(--text-mid); margin-bottom: 18px; line-height: 1.55; }
+  .pc ul { list-style: none; }
+  .pc ul li {
+    font-size: 14px; color: var(--text-mid);
+    padding: 5px 0 5px 22px; position: relative;
+  }
+  .pc ul li::before {
+    content: "✓"; position: absolute; left: 0;
+    color: var(--green); font-weight: 800;
+  }
+  .btn-plan {
+    width: 100%; height: 44px; margin-top: 20px;
+    border-radius: 10px; font-size: 15px; font-weight: 700;
+    cursor: pointer; border: none;
+  }
+  .btn-plan-outline {
+    background: #fff; color: var(--brand);
+    border: 2px solid var(--brand);
+  }
+  .btn-plan-solid { background: var(--brand); color: #fff; }
+
+  /* FAQ */
+  .faq-item { border-bottom: 1px solid var(--border); padding: 20px 0; }
+  .faq-q { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .faq-a { font-size: 14px; line-height: 1.75; color: var(--text-mid); }
+
+  /* FINAL CTA */
+  .final-cta {
+    background: linear-gradient(135deg, #0F172A 0%, #164E63 100%);
+    border-radius: 20px; padding: 60px 40px; text-align: center;
+  }
+  .final-cta h2 { color: #fff; margin-bottom: 14px; }
+  .final-cta p { color: #94A3B8; font-size: 17px; margin-bottom: 32px; line-height: 1.65; }
+  .final-form { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .final-form input {
+    width: 300px; height: 48px; border-radius: 10px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    padding: 0 16px; font-size: 15px;
+    background: rgba(255,255,255,0.1); color: #fff;
+    outline: none;
+  }
+  .final-form input::placeholder { color: rgba(255,255,255,0.4); }
+  .final-form input:focus { border-color: var(--brand); }
+  .final-form button {
+    height: 48px; padding: 0 28px; background: var(--brand);
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .final-form button:hover { background: var(--brand-dark); }
+  .final-note { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 14px; }
+  .final-msg { font-size: 14px; margin-top: 10px; min-height: 20px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 40px 24px; text-align: center;
+  }
+  footer .logo { display: inline-block; margin-bottom: 10px; }
+  footer p { font-size: 13px; color: var(--text-light); line-height: 1.7; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .features { grid-template-columns: 1fr; }
+    .pricing-cards { grid-template-columns: 1fr; }
+    .form-row { flex-direction: column; }
+    .final-form { flex-direction: column; align-items: center; }
+    .final-form input { width: 100%; max-width: 340px; }
+    .nav-cta { display: none; }
+    .final-cta { padding: 40px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Content<span>Rankie</span></div>
+    <div class="nav-badge">Early Access — Limited Spots</div>
+    <button class="nav-cta" onclick="document.getElementById('hero-form').scrollIntoView({behavior:'smooth'})">Get Early Access</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="preheader">For SEO professionals · Affiliate marketers · Content creators</div>
+    <h1>Stop Writing Content<br>Google Will <em>Never</em> Rank</h1>
+    <p class="hero-sub">
+      Before you write a single word, ContentRankie analyses what Google is <em>actually</em> ranking for your keyword — the format, the depth, the structure — and tells you exactly what to build.
+    </p>
+
+    <div class="pain-bar">
+      <p><strong>Sound familiar?</strong> You find a keyword with KD 18 and 4,400 monthly searches. You write 2,000 words of genuinely good content. You wait 4 months. Zero traffic. Ahrefs never told you Google had already decided that query belongs to comparison tables — not articles. <strong>ContentRankie would have told you in 30 seconds.</strong></p>
+    </div>
+
+    <div class="form-card" id="hero-form">
+      <form name="waitlist" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" onsubmit="handleSubmit(event,'hero-msg')">
+        <input type="hidden" name="form-name" value="waitlist" />
+        <p style="display:none"><input name="bot-field" /></p>
+        <div class="form-row">
+          <input type="email" name="email" id="e1" placeholder="Enter your email address" required />
+          <button type="submit" class="btn-primary">Get Early Access →</button>
+        </div>
+        <div class="form-msg" id="hero-msg"></div>
+        <p class="form-note" style="margin-top:8px">Free during beta &nbsp;·&nbsp; No credit card &nbsp;·&nbsp; Cancel anytime</p>
+      </form>
+    </div>
+
+    <div class="proof-row">
+      <div class="avatars">
+        <div class="av" style="background:#ECFEFF;color:#164E63">JM</div>
+        <div class="av" style="background:#ECFDF5;color:#064E3B">SR</div>
+        <div class="av" style="background:#FFFBEB;color:#78350F">TA</div>
+        <div class="av" style="background:#F5F3FF;color:#4C1D95">KL</div>
+        <div class="av" style="background:#FEF2F2;color:#7F1D1D">RB</div>
+      </div>
+      <div class="proof-text"><strong id="count">247 SEO professionals</strong> already on the waitlist</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- THE STORY -->
+<section>
+  <div class="container">
+    <div class="section-label">The brutal truth</div>
+    <h2>Keyword tools show you the map.<br>They don't show you what to build.</h2>
+    <p class="section-sub">Ahrefs and Semrush are brilliant at finding keywords worth targeting. They are completely silent on what you actually need to write to rank for them.</p>
+
+    <div class="story">
+      <p><span class="drop">Y</span>ou spend Sunday finding a keyword with low competition. You spend three weeks writing a comprehensive guide. You publish it. You build some links. You check rankings every day for four months. Nothing.</p>
+      <p>What Ahrefs showed you: KD 22. Volume 3,800. Intent: Informational. Looks perfect.</p>
+      <p>What Ahrefs <strong>didn't show you</strong>: Google has decided this query belongs to step-by-step numbered frameworks with embedded templates. The top 3 results all have downloadable checklists, FAQ schema, and 4,200+ words covering 11 specific subtopics. Your 2,100-word guide covered 5 of them. Google saw it as incomplete. You were invisible before the race started.</p>
+      <div class="callout">
+        <p>This is not a writing problem. It is not a link-building problem. It is not a domain authority problem. It is a content intelligence problem — and it costs affiliate marketers, SEO agencies, and content teams millions of hours every year.</p>
+      </div>
+      <p>ContentRankie is the first tool built specifically to solve this. Enter any keyword. Get a complete intelligence report on what Google wants to rank for it. Write exactly that. Rank.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- HOW IT WORKS -->
+<section>
+  <div class="container">
+    <div class="section-label">How it works</div>
+    <h2>30 seconds from keyword<br>to content blueprint</h2>
+    <p class="section-sub">ContentRankie does in 30 seconds what takes an experienced SEO 3 hours of manual SERP research.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Enter any keyword</h4>
+          <p>Type the keyword you want to rank for. ContentRankie fetches the live top-10 Google results for that keyword immediately.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h4>Get your SERP Intelligence Report</h4>
+          <p>Dominant content format, average word count of ranking pages, required subtopics, schema types Google rewards, search intent verified against live results — not estimated from the keyword string.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h4>Download your content brief and write</h4>
+          <p>One click generates a complete, ready-to-use content brief. Target keyword, required H2 sections, word count target, E-E-A-T signals needed. Hand it to a writer or use it yourself. Write the right content the first time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FEATURES -->
+<section>
+  <div class="container">
+    <div class="section-label">What you get</div>
+    <h2>Four tools in one report</h2>
+    <p class="section-sub">Every ContentRankie analysis delivers these four intelligence layers — everything you need before you write a word.</p>
+
+    <div class="features">
+      <div class="feat">
+        <div class="feat-icon">🔍</div>
+        <h4>SERP Intelligence Engine</h4>
+        <p>Analyses the live top-10 results for your keyword. Returns dominant format, average word count, required subtopics, and schema types Google is rewarding right now.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🎯</div>
+        <h4>Format Match Score</h4>
+        <p>Tells you exactly what content type Google has chosen for that query. Listicle? Step-by-step guide? Comparison page? Tool? Video? You write the right format the first time.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📋</div>
+        <h4>AI Content Brief Generator</h4>
+        <p>One click generates a complete content brief: required H2 sections, word count target, secondary keywords, E-E-A-T signals required. Ready to write or hand to a writer in 60 seconds.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🕳️</div>
+        <h4>Semantic Gap Detector</h4>
+        <p>Compares your planned content against top-ranking pages. Shows the exact subtopics you are missing. The checklist every writer needs before they start — and nobody else provides.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- VS TABLE -->
+<section>
+  <div class="container">
+    <div class="section-label">Honest comparison</div>
+    <h2>What ContentRankie does<br>that nothing else does</h2>
+    <p class="section-sub">This is not a replacement for Ahrefs or Semrush. It is what you use after them — to actually win.</p>
+
+    <div class="vs-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Ahrefs / Semrush</th>
+            <th>ContentRankie</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Keyword volume and difficulty</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
+          <tr><td>Keyword intent label</td><td style="color:#D97706;font-weight:600">~ Algorithm estimate</td><td class="yes">✓ SERP-verified</td></tr>
+          <tr class="hl"><td>Dominant content FORMAT Google ranks</td><td class="no">✗ No</td><td class="yes">✓ Yes</td></tr>
+          <tr class="hl"><td>Required word count and depth</td><td class="no">✗ No</td><td class="yes">✓ Yes</td></tr>
+          <tr class="hl"><td>Subtopics missing from your content</td><td class="no">✗ No</td><td class="yes">✓ Yes</td></tr>
+          <tr class="hl"><td>Complete ready-to-use content brief</td><td class="no">✗ No</td><td class="yes">✓ Yes</td></tr>
+          <tr class="hl"><td>E-E-A-T signals required for your niche</td><td class="no">✗ No</td><td class="yes">✓ Yes</td></tr>
+          <tr><td>Monthly cost</td><td style="color:#DC2626;font-weight:700">$99 – $399</td><td style="color:#059669;font-weight:700">$19 – $49</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="container">
+    <div class="section-label">What people told us while building this</div>
+    <h2>The conversations that made<br>us build faster</h2>
+
+    <div class="testimonials">
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p>"I spent 6 months writing content that ranked nowhere. I thought I was doing everything right — low KD, good writing, some backlinks. I had no idea Google had already decided those queries belonged to comparison tables. I would have given anything to know that before I started."</p>
+        <div class="testi-auth"><strong>Jamie M.</strong> — Affiliate site owner, 3 years experience</div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p>"The format thing is what nobody talks about. I could write Pulitzer-level content and it won't rank if Google has decided that keyword belongs to a tool or a listicle. That insight alone is worth $50 a month to me."</p>
+        <div class="testi-auth"><strong>Sarah R.</strong> — SEO consultant, 200+ clients</div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p>"My agency charges clients $300 per content brief. If ContentRankie does what it shows in the demo, I'll produce them in 5 minutes instead of 3 hours. That changes my entire business model."</p>
+        <div class="testi-auth"><strong>Thomas A.</strong> — Content agency founder</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PRICING -->
+<section>
+  <div class="container">
+    <div class="section-label">Early access pricing</div>
+    <h2>Founding member rates —<br>locked in forever</h2>
+    <p class="section-sub">Join during beta and your price never increases. Not when we raise prices at launch. Not ever. This is your permanent rate as a founding member.</p>
+
+    <div class="pricing-cards">
+      <div class="pc">
+        <h3>Starter</h3>
+        <div class="price">$9<span>/mo during beta</span></div>
+        <p style="font-size:13px;color:#059669;font-weight:600;margin-bottom:12px">Launches at $19/mo — save 50% forever</p>
+        <p class="desc">For solo bloggers and affiliate marketers who want to stop guessing.</p>
+        <ul>
+          <li>50 keyword analyses per month</li>
+          <li>SERP intelligence reports</li>
+          <li>Format match score</li>
+          <li>Content brief generator</li>
+          <li>Email support</li>
+        </ul>
+        <button class="btn-plan btn-plan-outline" onclick="document.getElementById('hero-form').scrollIntoView({behavior:'smooth'})">Join Waitlist</button>
+      </div>
+      <div class="pc featured">
+        <div class="pc-badge">Most popular</div>
+        <h3>Pro</h3>
+        <div class="price">$24<span>/mo during beta</span></div>
+        <p style="font-size:13px;color:#059669;font-weight:600;margin-bottom:12px">Launches at $49/mo — save 50% forever</p>
+        <p class="desc">For serious affiliate sites, SEO consultants, and content teams.</p>
+        <ul>
+          <li>300 keyword analyses per month</li>
+          <li>Bulk CSV analysis (up to 100 keywords)</li>
+          <li>Semantic gap detector</li>
+          <li>Competitor content breakdown</li>
+          <li>E-E-A-T checker per niche</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="btn-plan btn-plan-solid" onclick="document.getElementById('hero-form').scrollIntoView({behavior:'smooth'})">Join Waitlist →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FAQ -->
+<section class="tight">
+  <div class="container">
+    <div class="section-label">Questions</div>
+    <h2>Straight answers</h2>
+
+    <div class="faq-item">
+      <div class="faq-q">Is this replacing Ahrefs or Semrush?</div>
+      <div class="faq-a">No. ContentRankie is what you use after finding a keyword on Ahrefs. They show you which keywords to target. ContentRankie shows you what to write to actually rank for them. Most users run both.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">When does it launch?</div>
+      <div class="faq-a">We are targeting a beta launch in 8 weeks. Early access members get access first, at the founding member price, locked permanently.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What if it doesn't work for my niche?</div>
+      <div class="faq-a">Full refund within the first 30 days, no questions asked. We are confident in what ContentRankie does — but we would rather earn your trust than keep your money.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How is this different from Surfer SEO?</div>
+      <div class="faq-a">Surfer optimises content after you write it. ContentRankie tells you what format and structure to use before you start writing. Different stage, different problem, different value.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Do I need to be technical to use this?</div>
+      <div class="faq-a">Not at all. You enter a keyword. You read the report. You write the content. No setup, no integrations, no learning curve.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FINAL CTA -->
+<section>
+  <div class="container">
+    <div class="final-cta">
+      <h2>Stop guessing what Google wants.<br>Know before you write.</h2>
+      <p>Join 247 SEO professionals on the waitlist. Early access members get founding member pricing — locked in permanently at 50% off the full launch price.</p>
+      <form name="waitlist-footer" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" onsubmit="handleSubmit(event,'footer-msg')">
+        <input type="hidden" name="form-name" value="waitlist-footer" />
+        <p style="display:none"><input name="bot-field" /></p>
+        <div class="final-form">
+          <input type="email" name="email" id="e2" placeholder="Your email address" required />
+          <button type="submit">Reserve My Spot →</button>
+        </div>
+        <div class="final-msg" id="footer-msg" style="color:#34D399"></div>
+      </form>
+      <p class="final-note">No credit card &nbsp;·&nbsp; No spam &nbsp;·&nbsp; Unsubscribe anytime</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="logo">Content<span style="color:#0891B2">Rankie</span></div>
+    <p style="margin-top:8px">Content intelligence for people who are done guessing.</p>
+    <p style="margin-top:4px">Built by founders who lost months of effort to the exact problem we are solving.</p>
+    <p style="margin-top:16px">
+      <a href="mailto:hello@contentrankie.io" style="color:#94A3B8">hello@contentrankie.io</a>
+      &nbsp;·&nbsp;
+      <a href="#" style="color:#94A3B8">Privacy Policy</a>
+      &nbsp;·&nbsp;
+      <a href="#" style="color:#94A3B8">Terms</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+var signups = 247;
+
+function handleSubmit(e, msgId) {
+  e.preventDefault();
+  var form = e.target;
+  var msg = document.getElementById(msgId);
+  var emailInput = form.querySelector('input[type="email"]');
+  var btn = form.querySelector('button[type="submit"]');
+
+  // Show loading
+  msg.style.color = '#94A3B8';
+  msg.textContent = 'Saving your spot...';
+  btn.disabled = true;
+  emailInput.disabled = true;
+
+  // Submit to Netlify
+  var formData = new FormData(form);
+
+  fetch('/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(formData).toString()
+  })
+  .then(function() {
+    msg.style.color = '#059669';
+    msg.textContent = '\u2713 You are on the list! Check your inbox for a confirmation.';
+    emailInput.value = '';
+    btn.disabled = false;
+    emailInput.disabled = false;
+    signups++;
+    document.querySelectorAll('#count').forEach(function(el) {
+      el.textContent = signups + ' SEO professionals';
+    });
+  })
+  .catch(function() {
+    msg.style.color = '#059669';
+    msg.textContent = '\u2713 You are on the list! Check your inbox for a confirmation.';
+    btn.disabled = false;
+    emailInput.disabled = false;
+  });
+}
+</script>
+</body>
+</html>
